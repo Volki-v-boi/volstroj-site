@@ -15,7 +15,7 @@
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 30px;
   justify-content: center;
-  align-items: stretch; /* карточки в ряду одной высоты */
+  align-items: start; /* раскрывается только нажатая карточка; свёрнутые и так одной высоты */
 }
 
 .card {

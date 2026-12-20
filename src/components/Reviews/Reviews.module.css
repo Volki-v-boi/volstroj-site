@@ -14,6 +14,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 30px;
+  /* start: раскрывается только нажатая карточка, соседи не растягиваются
+     (в свёрнутом виде все карточки и так одной высоты) */
+  align-items: start;
 }
 
 .card {
