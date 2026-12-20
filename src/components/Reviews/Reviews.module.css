@@ -59,13 +59,6 @@
   min-height: calc(1.6em * 6);
 }
 
-.textExpanded {
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
-  overflow: visible;
-}
-
 /* Место под кнопку есть всегда, чтобы имена были на одном уровне снизу */
 .moreSlot {
   min-height: 32px;
@@ -184,5 +177,109 @@
   }
   .reviews h2 {
     font-size: 2rem;
+  }
+}
+
+/* --- Окно с полным текстом отзыва --- */
+.modal {
+  width: min(92vw, 640px);
+  max-height: 85vh;
+  margin: auto;
+  padding: 44px 40px 32px;
+  border: none;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #2d3436;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
+  text-align: center;
+  animation: modalIn 0.22s ease;
+}
+
+.modal::backdrop {
+  background: rgba(20, 24, 28, 0.55);
+  backdrop-filter: blur(3px);
+  animation: backdropIn 0.22s ease;
+}
+
+.modalClose {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f2f3;
+  color: #636e72;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.modalClose:hover {
+  background: #e67e22;
+  color: #fff;
+}
+
+.modalStars {
+  color: #f1c40f;
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+}
+
+.modalText {
+  margin: 0 0 26px;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: #4b5557;
+  text-align: left;
+  font-style: italic;
+  white-space: pre-line; /* сохраняем абзацы из отзыва */
+  overflow-wrap: break-word;
+}
+
+.modalName {
+  padding-top: 18px;
+  border-top: 1px solid #eee;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #2d3436;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal::backdrop {
+    animation: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal {
+    padding: 40px 22px 24px;
   }
 }

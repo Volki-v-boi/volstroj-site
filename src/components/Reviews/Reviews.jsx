@@ -1,23 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./Reviews.module.css";
 
-// Карточка отзыва: одинаковая высота у всех карточек, длинный текст
-// обрезается (6 строк) и раскрывается кнопкой "Czytaj więcej".
+// Карточка отзыва: у всех карточек одинаковая высота, длинный текст
+// обрезается (6 строк). По кнопке "Czytaj więcej" полный отзыв открывается
+// в окне поверх страницы — макет не прыгает и не растягивается.
 function ReviewCard({ rev }) {
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const [canExpand, setCanExpand] = useState(false);
   const textRef = useRef(null);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     const el = textRef.current;
     if (!el) return;
 
     // Кнопка нужна только если текст реально не поместился в 6 строк.
-    // Пока отзыв раскрыт — ничего не меряем, чтобы кнопка "Zwiń" не пропала.
-    const measure = () => {
-      if (expanded) return;
-      setCanExpand(el.scrollHeight - el.clientHeight > 1);
-    };
+    const measure = () => setCanExpand(el.scrollHeight - el.clientHeight > 1);
 
     measure();
     if (document.fonts?.ready) document.fonts.ready.then(measure);
@@ -25,15 +23,26 @@ function ReviewCard({ rev }) {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [expanded, rev.text]);
+  }, [rev.text]);
+
+  // Открытие окна: нативный <dialog> сам закрывается по Esc, держит фокус
+  // внутри и возвращает его на кнопку после закрытия.
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // страница под окном не скроллится
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
 
   return (
     <div className={styles.card}>
       <div className={styles.stars}>{"★".repeat(rev.rating)}</div>
-      <p
-        ref={textRef}
-        className={`${styles.text} ${expanded ? styles.textExpanded : ""}`}
-      >
+      <p ref={textRef} className={styles.text}>
         "{rev.text}"
       </p>
       <div className={styles.moreSlot}>
@@ -41,14 +50,39 @@ function ReviewCard({ rev }) {
           <button
             type="button"
             className={styles.moreBtn}
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
+            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
           >
-            {expanded ? "Zwiń" : "Czytaj więcej"}
+            Czytaj więcej
           </button>
         )}
       </div>
       <h4>{rev.name}</h4>
+
+      {open && (
+        <dialog
+          ref={dialogRef}
+          className={styles.modal}
+          aria-label={`Opinia: ${rev.name}`}
+          onClose={() => setOpen(false)}
+          onClick={(e) => {
+            // клик по затемнённому фону (а не по самому окну) закрывает окно
+            if (e.target === dialogRef.current) dialogRef.current.close();
+          }}
+        >
+          <button
+            type="button"
+            className={styles.modalClose}
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Zamknij"
+          >
+            ✕
+          </button>
+          <div className={styles.modalStars}>{"★".repeat(rev.rating)}</div>
+          <p className={styles.modalText}>{rev.text}</p>
+          <div className={styles.modalName}>{rev.name}</div>
+        </dialog>
+      )}
     </div>
   );
 }
