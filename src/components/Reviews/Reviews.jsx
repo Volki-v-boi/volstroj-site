@@ -1,5 +1,57 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import styles from "./Reviews.module.css";
+
+// Карточка отзыва: одинаковая высота у всех карточек, длинный текст
+// обрезается (6 строк) и раскрывается кнопкой "Czytaj więcej".
+function ReviewCard({ rev }) {
+  const [expanded, setExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const textRef = useRef(null);
+
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+
+    // Кнопка нужна только если текст реально не поместился в 6 строк.
+    // Пока отзыв раскрыт — ничего не меряем, чтобы кнопка "Zwiń" не пропала.
+    const measure = () => {
+      if (expanded) return;
+      setCanExpand(el.scrollHeight - el.clientHeight > 1);
+    };
+
+    measure();
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, rev.text]);
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.stars}>{"★".repeat(rev.rating)}</div>
+      <p
+        ref={textRef}
+        className={`${styles.text} ${expanded ? styles.textExpanded : ""}`}
+      >
+        "{rev.text}"
+      </p>
+      <div className={styles.moreSlot}>
+        {canExpand && (
+          <button
+            type="button"
+            className={styles.moreBtn}
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+          >
+            {expanded ? "Zwiń" : "Czytaj więcej"}
+          </button>
+        )}
+      </div>
+      <h4>{rev.name}</h4>
+    </div>
+  );
+}
 
 export default function Reviews() {
   const [reviews, setReviews] = useState([]);
@@ -62,11 +114,7 @@ export default function Reviews() {
           </p>
         )}
         {reviews.map((rev) => (
-          <div key={rev._id} className={styles.card}>
-            <div className={styles.stars}>{"★".repeat(rev.rating)}</div>
-            <p>"{rev.text}"</p>
-            <h4>{rev.name}</h4>
-          </div>
+          <ReviewCard key={rev._id} rev={rev} />
         ))}
       </div>
 

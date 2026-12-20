@@ -90,3 +90,38 @@
     width: 100%;
   }
 }
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.statusInfo,
+.statusOk,
+.statusErr {
+  margin-top: 15px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.statusInfo {
+  background: #fff4e5;
+  color: #8a4b08;
+}
+
+.statusOk {
+  background: #e6f7ec;
+  color: #1e7b3a;
+}
+
+.statusErr {
+  background: #fdeaea;
+  color: #b3261e;
+}
+
+.statusErr a {
+  color: inherit;
+  font-weight: 700;
+}

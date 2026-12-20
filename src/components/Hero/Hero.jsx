@@ -1,5 +1,5 @@
 import styles from "./Hero.module.css";
-import heroImg from "../../assets/heroImg.png";
+import heroImg from "../../assets/heroImg.webp";
 
 export default function Hero() {
   return (
